@@ -1,0 +1,4 @@
+Property_Area,applicants,median_applicant_income,median_combined_income,median_loan,good_credit_pct
+Urban,140,3810.0,5298.5,125.0,86.2
+Semiurban,116,3596.0,4875.5,123.5,80.0
+Rural,111,3900.0,5474.0,130.0,80.6

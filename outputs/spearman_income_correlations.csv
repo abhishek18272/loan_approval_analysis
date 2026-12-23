@@ -1,0 +1,5 @@
+,ApplicantIncome,CoapplicantIncome,total_income,LoanAmount
+ApplicantIncome,1.0,-0.3624,0.6322,0.3951
+CoapplicantIncome,-0.3624,1.0,0.3836,0.2059
+total_income,0.6322,0.3836,1.0,0.573
+LoanAmount,0.3951,0.2059,0.573,1.0

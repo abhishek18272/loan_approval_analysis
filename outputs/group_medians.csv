@@ -1,0 +1,13 @@
+field,group,applicants,ApplicantIncome,total_income,LoanAmount,loan_per_1000_income
+Education,Graduate,283,4000.0,5509.0,130.0,23.8
+Education,Not Graduate,84,3276.0,4483.0,120.5,26.6
+Self_Employed,No,330,3750.5,5032.5,125.0,24.3
+Self_Employed,Yes,37,4742.0,5994.0,130.0,22.7
+Married,No,134,3543.5,4769.0,118.0,24.2
+Married,Yes,233,3887.0,5474.0,130.0,24.3
+credit_label,Good history,279,3909.0,5314.0,125.0,24.2
+credit_label,Not reported,29,3417.0,5158.0,108.0,23.2
+credit_label,Poor history,59,3186.0,4823.0,130.0,25.9
+Property_Area,Rural,111,3900.0,5474.0,130.0,24.3
+Property_Area,Semiurban,116,3596.0,4875.5,123.5,24.3
+Property_Area,Urban,140,3810.0,5298.5,125.0,23.9

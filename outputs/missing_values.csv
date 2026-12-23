@@ -1,0 +1,13 @@
+column,missing_before,missing_after,missing_pct_before
+Loan_ID,0,0,0.0
+Gender,11,0,3.0
+Married,0,0,0.0
+Dependents,10,0,2.72
+Education,0,0,0.0
+Self_Employed,23,0,6.27
+ApplicantIncome,0,0,0.0
+CoapplicantIncome,0,0,0.0
+LoanAmount,5,0,1.36
+Loan_Amount_Term,6,0,1.63
+Credit_History,29,29,7.9
+Property_Area,0,0,0.0

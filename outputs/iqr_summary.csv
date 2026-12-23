@@ -1,0 +1,4 @@
+column,lower_fence,upper_fence,below,above
+ApplicantIncome,-430.0,8354.0,0.0,32.0
+CoapplicantIncome,-3645.75,6076.25,0.0,8.0
+LoanAmount,16.25,242.25,0.0,18.0
