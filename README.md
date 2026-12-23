@@ -4,7 +4,6 @@
 
 I looked at **367 home loan applications** to see how much people asked for and how their requests compared with their income. One comparison changed how I read the results. Graduates asked for larger amounts at the median, but non-graduates asked for more relative to their combined income.
 
-The Skill Circle assignment is called *Loan Approval Analysis*. The supplied test file contains application details only. It has no `Loan_Status` field, so I can describe what people requested and leave the question of who got approved open.
 
 ## How much did people ask for?
 
