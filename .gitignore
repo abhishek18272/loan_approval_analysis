@@ -1,10 +1,10 @@
-# Python
+# Local Python environments and cache files
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
-# Jupyter
+# Jupyter creates these checkpoints automatically
 .ipynb_checkpoints/
 
 # Local editor and OS files
@@ -15,5 +15,5 @@ Thumbs.db
 
 .env
 
-# Generated from the individual figures already in the repository
+# I keep the individual plots in charts/ and rebuild the ZIP in the last cell
 /charts.zip

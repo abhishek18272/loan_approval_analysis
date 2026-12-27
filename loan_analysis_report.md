@@ -1,79 +1,77 @@
-# Home loan applications
+# What I found in 367 home loan applications
 
-## Who applied for a home loan?
+I started with a simple question. If two people report similar incomes, do they ask for similar loan amounts?
 
-I looked at 367 applications to see how much people asked for and how those requests varied with income. The median request was 125. Among the 169 applicants earning between 3,000 and 5,000, the middle 90% of requests ranged from about 70 to 196.
+I picked the 169 applications where the main applicant earned between 3,000 and 5,000. The 5th percentile of loan requests was 70 and the 95th was 195.6. That’s a wide range for one income band, so I looked at the coapplicant’s income too.
 
-The file has no approval decisions. I used the amounts as recorded because the currency, scaling and income period are unspecified.
+[Open the notebook](loan_approval_analysis.ipynb) · [Check the original records](loan_sanction_test.csv)
 
-### What the application forms showed
+## What changed when I included the coapplicant?
 
-![Number of applications in each category after filling missing values](charts/bar_charts_categories.png)
+![Income and loan requests with the number of observations outside the axes](charts/scatter_pairs.png)
 
-Graduates accounted for 283 applications, and 233 applicants were married. The file records 286 men and 70 women. I kept the 11 missing gender entries in a separate group.
+| Income compared with the amount requested | Pearson | Spearman |
+|---|---:|---:|
+| Applicant | 0.49 | 0.40 |
+| Coapplicant | 0.15 | 0.21 |
+| Both combined | 0.53 | 0.57 |
 
-### Why I kept all 367 applications
+I used Pearson to check the linear relationship and Spearman to compare the ranks. Combined income had the strongest relationship with the requested amount on both measures.
 
-Dropping every incomplete row would have removed 78 applications, even though only five were missing a loan amount. I checked the IDs and found no duplicates. I handled each of the six incomplete fields separately.
+Some large values are hard to see in the scatter plots because I stopped the axes at the 99th percentile. I included those rows in the calculations. Of the 18 requests above the upper IQR limit of 242.25, 13 came from applicants whose own income was above 8,354.
 
-| Missing field | Blanks | How I handled it |
-| --- | ---: | ---: |
-| Gender | 11 | Labelled Unknown |
-| Dependents / self-employment | 10 / 23 | Filled with 0 / No, the common values |
-| Loan amount / term | 5 / 6 | Filled with 125 / 360 |
-| Credit history | 29 | Kept blank and labelled Not reported |
+[Check Pearson values](outputs/pearson_income_correlations.csv) · [Check Spearman values](outputs/spearman_income_correlations.csv) · [See the full distributions](charts/boxplots_income_and_loan.png)
 
-The counts above include the filled values. For example, 200 applicants recorded zero dependents and another 10 had that value filled in. The chart therefore shows 210.
+## Did filling in missing values change the result?
 
-## How much did people ask for?
+Dropping every row with a blank would have removed 78 applications. Only five were missing a loan amount. I filled those five with the median of the 362 recorded requests, which was 125.
 
-The highest income was 72,529. With a few large values pulling the mean up to 4,806, I used the median of 3,786 to describe a typical applicant.
+All five missing requests were in the married group. I went back to the [raw CSV](loan_sanction_test.csv) to see how much that mattered.
 
-![Income and loan amount pairs, with counts outside the displayed range](charts/scatter_pairs.png)
+| Check | Recorded requests only | After filling the five blanks |
+|---|---:|---:|
+| Number of requests | 362 | 367 |
+| Median request, married | 131 | 130 |
+| Median request, unmarried | 118 | 118 |
+| Correlation with combined income | 0.5334 | 0.5290 |
 
-The axes stop at the 99th percentile. I calculated correlations on all 367 applications, including the five requests filled with the median.
+The married group’s median moved by one unit. The overall relationship with combined income barely changed. I used the filled amounts for the rest of the comparisons.
 
-### How closely did loan size track income?
+## Which groups asked for more?
 
-| Compared with loan amount | Pearson | Spearman |
-| --- | ---: | ---: |
-| Applicant income | 0.49 | 0.40 |
-| Coapplicant income | 0.15 | 0.21 |
-| Combined income | 0.53 | 0.57 |
+The largest applicant income was 72,529. A few high incomes pulled the mean up to 4,806, so I used the median of 3,786 to describe a typical applicant.
 
-Combined income had the strongest link with loan size, both for linear correlation (Pearson) and ranks (Spearman). Of the 18 requests above the IQR threshold of 242.25, 13 also had an applicant income above its threshold of 8,354.
+![Loan requests grouped by education, property area and recorded credit flag](charts/loan_amount_by_group.png)
 
-### What changed after I accounted for income?
+I worked out the request per 1,000 of combined income separately for each application. Then I compared the middle value in each group.
 
-| Group | Count | Median income¹ | Median request | Per 1,000² |
-| --- | ---: | ---: | ---: | ---: |
+| Group | Applications | Median combined income | Median request | Median request per 1,000 |
+|---|---:|---:|---:|---:|
 | Graduate | 283 | 5,509 | 130 | 23.8 |
 | Non-graduate | 84 | 4,483 | 120.5 | 26.6 |
 | Married | 233 | 5,474 | 130 | 24.3 |
 | Unmarried | 134 | 4,769 | 118 | 24.2 |
 
-¹ Combined income. ² The median of 1,000 × request / combined income, calculated per application. The first two rows and the last two rows each cover all 367 applications.
+Graduates asked for larger amounts, but non-graduates asked for more per 1,000 of combined income. For married and unmarried applicants, the difference fell to just 0.1 per 1,000. Both comparisons use the same 367 applications.
 
-Graduates asked for larger amounts at the median. Relative to combined income, non-graduates asked for more. For married and unmarried applicants, the difference nearly disappeared once I used the ratio.
+## Why did I get two different percentages for Urban?
 
-## How did the three areas compare?
+![Credit flag breakdown within each property area, including missing flags](charts/stacked_area_credit.png)
 
-![Application count and medians for income and requested loan amount by property area](charts/property_area_comparison.png)
+I got 80.0% in the chart and 86.2% in the [area table](outputs/property_area_summary.csv). I checked the 140 urban applications. Exactly 112 had a credit flag of 1, while 10 had no recorded flag.
 
-Urban had 140 applications, the most of the three areas. Rural had the highest median request at 130. Semiurban had the lowest at 123.5. The median request per 1,000 of combined income was almost the same across the three groups, ranging from 23.9 to 24.3.
+The chart divides 112 by all 140 applications. The table drops the 10 blanks and divides 112 by 130. The same thing happens in the other two areas.
 
-### Why two percentages can describe the same group
+| Area | Applications | Flag 1 | Blank | Flag 1 among all | Flag 1 among recorded |
+|---|---:|---:|---:|---:|---:|
+| Urban | 140 | 112 | 10 | 80.0% | 86.2% |
+| Semiurban | 116 | 84 | 11 | 72.4% | 80.0% |
+| Rural | 111 | 83 | 8 | 74.8% | 80.6% |
 
-![Credit history labels as a share of all applications in each area](charts/stacked_area_credit.png)
+The charts call 1 “Good history” and 0 “Poor history”. The source doesn’t confirm those meanings. I’d check the codes before drawing conclusions about credit history.
 
-Of the 140 urban applications, 112 had a credit flag of 1 and 10 had no recorded flag. The chart uses all 140 applications, giving 80.0%. The area summary counts only the 130 recorded flags, giving 86.2%. Both figures use the same 112 records.
+![Application counts and medians by property area](charts/property_area_comparison.png)
 
-| Area | Flag 1 | Missing | All applications | Reported flags only |
-| --- | ---: | ---: | ---: | ---: |
-| Urban | 112 | 10 | 80.0% | 86.2% |
-| Semiurban | 84 | 11 | 72.4% | 80.0% |
-| Rural | 83 | 8 | 74.8% | 80.6% |
+Rural had the highest median request at 130 and Semiurban the lowest at 123.5. Relative to income, the three medians were close, between 23.9 and 24.3 per 1,000.
 
-The last two columns show the share coded 1. The chart uses “Good history” for 1 and “Poor history” for 0. The source file does not define these labels, so I treat them as assumptions.
-
-
+I’d need the actual approval decisions to study which applications were accepted. I’d also want to confirm the income period and monetary units before interpreting what someone could afford.
