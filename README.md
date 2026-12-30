@@ -1,12 +1,62 @@
 # Home loan applications
 
-Graduates asked for a median loan of 130. For non-graduates, it was 120.5. I wanted to see if that gap would still be there once I took income into account.
+I wanted to see how much people asked to borrow when they had similar incomes. The [CSV](loan_sanction_test.csv) has 367 applications and no approval decisions, so I could only compare the requests.
 
-[My notebook](loan_approval_analysis.ipynb) · [Full analysis](loan_analysis_report.md) · [PDF report](loan_analysis_report.pdf) · [Data notes](data/README.md)
+[Notebook](loan_approval_analysis.ipynb) · [Data notes](data/README.md) · [Cleaned data](outputs/loan_applications_cleaned.csv) · [Tables](outputs/) · [Charts](charts/)
 
-## Who asked for more relative to income?
+## 1. Univariate analysis
 
-For each application, I added the applicant’s income and the coapplicant’s income. Then I divided the loan request by that total and multiplied by 1,000. I took the median of those ratios within each group.
+### Missing values
+
+If I dropped every row with a blank, I'd lose 78 applications. Only five were missing the loan amount. I filled those with the median of 125 and kept all 367 rows.
+
+All five missing amounts were in the married group. I checked the median request before and after filling the blanks. It changed from 131 to 130 for married applicants and stayed at 118 for unmarried applicants.
+
+### Income and loan amounts
+
+The median applicant income was 3,786. The largest was 72,529, which pulled the mean up to 4,806. I kept those high values and stopped the histograms at the 99th percentile so I could see the rest.
+
+![Applicant income, coapplicant income and loan amounts up to the 99th percentile](charts/histograms_income_and_loan.png)
+
+I saw a cluster between 3,000 and 5,000 and fewer values above 8,000. I used `pd.cut` to compare four income groups. I included both applicants with zero income because both had a positive coapplicant income.
+
+## 2. Bivariate analysis
+
+### How much did people ask for at similar incomes?
+
+| Applicant income | Applications | Median amount requested |
+|---|---:|---:|
+| Under 3,000 | 104 | 109 |
+| 3,000–5,000 | 169 | 126 |
+| 5,001–8,000 | 60 | 145.5 |
+| Over 8,000 | 34 | 216.5 |
+
+Even in the 3,000–5,000 group, the middle 90% of requests ranged from 70 to about 196. I checked whether the coapplicant's income helped explain the difference.
+
+![Income and loan requests, with the number of points outside each chart](charts/scatter_pairs.png)
+
+The correlation with the amount requested was 0.49 for applicant income and 0.53 for combined income. I checked the second figure again using only the 362 recorded loan amounts. It still rounded to 0.53.
+
+[Check the correlations](outputs/pearson_income_correlations.csv) · [Compare the ranks](outputs/spearman_income_correlations.csv)
+
+## 3. Multivariate analysis
+
+### What changed when I included coapplicant income?
+
+I looked at the 169 applicants earning 3,000 to 5,000 again.
+
+| Coapplicant income | Applications | Median request |
+|---|---:|---:|
+| Zero | 74 | 110 |
+| Above zero | 95 | 140 |
+
+![Median requests by applicant income and whether coapplicant income was positive](charts/income_and_coapplicant.png)
+
+The order changed above 8,000. Only eight applications in that group had a positive coapplicant income, so I'd be careful about reading too much into it.
+
+### Who asked for more relative to income?
+
+I divided each request by the combined income and multiplied by 1,000. Then I compared the [medians](outputs/group_medians.csv).
 
 | Group | Applications | Median combined income | Median request | Median request per 1,000 of income |
 |---|---:|---:|---:|---:|
@@ -15,33 +65,25 @@ For each application, I added the applicant’s income and the coapplicant’s i
 | Married | 233 | 5,474 | 130 | 24.3 |
 | Unmarried | 134 | 4,769 | 118 | 24.2 |
 
-The order flipped for education. **Non-graduates asked for more relative to income.** When I made the same comparison for married and unmarried applicants, the gap almost disappeared.
+Graduates asked for larger amounts, but non-graduates asked for more per 1,000 of income. The file doesn't specify the currency or the income period, so I only used this ratio to compare applications.
 
-The file doesn’t specify the currency, the scale of the loan amount or the period the income covers. I’d only use this ratio to compare applications in this file. It can’t tell me how much someone pays each month.
+### Why are there two percentages for urban applications?
 
-## How much does income tell me?
+I counted 112 credit flags coded 1 in the urban group. The [chart](charts/stacked_area_credit.png) includes all 140 applications, giving 80%. The [area table](outputs/property_area_summary.csv) only counts the 130 with a recorded flag, giving 86.2%. The source doesn't confirm what the codes mean.
 
-I narrowed it down to 169 applicants earning between 3,000 and 5,000. Even in that group, the middle 90% of requests ranged from about 70 to 196.
+## What I found
 
-![Scatter plots comparing applicant income, coapplicant income and requested amounts](charts/scatter_pairs.png)
+For applicants earning 3,000 to 5,000, the median request was **30 higher** when coapplicant income was above zero. I also noticed that the gap between married and unmarried applicants almost disappeared when I compared requests per 1,000 of income.
 
-Across all 367 applications, the median request was 125. The correlation with loan amount was 0.49 for applicant income and 0.53 for combined income. I checked the second number again without the five amounts I’d filled in. It still rounded to 0.53.
+## Run the notebook
 
-## What I could check
+In Colab, upload `loan_sanction_test.csv` to the Files panel and choose **Runtime → Run all**.
 
-The CSV has no approval decisions, so I can’t calculate an approval rate. I could check how [requests varied by area](outputs/property_area_summary.csv), how [missing values](outputs/missing_values.csv) affected the comparisons and which [large requests](outputs/iqr_summary.csv) were worth a closer look.
-
-[Raw data](loan_sanction_test.csv) · [Cleaned data](outputs/loan_applications_cleaned.csv) · [Group medians](outputs/group_medians.csv) · [All tables](outputs/) · [All charts](charts/)
-
-## Run it yourself
-
-In Colab, open the notebook, upload `loan_sanction_test.csv` to the Files panel and choose **Runtime → Run all**.
-
-To run it locally, keep the CSV beside the notebook and run these commands from the project folder.
+To run it locally, keep the CSV beside the notebook. From the project folder, run
 
 ```bash
 python -m pip install -r requirements.txt
 python -m jupyterlab loan_approval_analysis.ipynb
 ```
 
-Running all cells writes nine CSVs to `outputs/`, saves 13 plots in `charts/` and creates `charts.zip`.
+The notebook saves nine CSVs in `outputs/`, 14 plots in `charts/` and a copy of the plots in `charts.zip`.
